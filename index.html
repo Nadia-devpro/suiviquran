@@ -61,7 +61,7 @@ h3{font:600 14px system-ui,sans-serif;color:var(--mu);margin:14px 0 6px}
 </main>
 <script>
 var N=["Al-Fâtiha","Al-Baqara","Âl ʿImrân","An-Nisâ’","Al-Mâ’ida","Al-An‘âm","Al-A‘râf","Al-Anfâl","At-Tawba","Yûnus","Hûd","Yûsuf","Ar-Ra‘d","Ibrâhîm","Al-Hijr","An-Nahl","Al-Isrâ’","Al-Kahf","Maryam","Tâ-Hâ","Al-Anbiyâ’","Al-Hajj","Al-Mu’minûn","An-Nûr","Al-Furqân","Ash-Shu‘arâ’","An-Naml","Al-Qasas","Al-‘Ankabût","Ar-Rûm","Luqmân","As-Sajda","Al-Ahzâb","Saba’","Fâtir","Yâ-Sîn","As-Sâffât","Sâd","Az-Zumar","Ghâfir","Fussilat","Ash-Shûrâ","Az-Zukhruf","Ad-Dukhân","Al-Jâthiya","Al-Ahqâf","Muhammad","Al-Fath","Al-Hujurât","Qâf","Adh-Dhâriyât","At-Tûr","An-Najm","Al-Qamar","Ar-Rahmân","Al-Wâqi‘a","Al-Hadîd","Al-Mujâdila","Al-Hashr","Al-Mumtahana","As-Saff","Al-Jumu‘a","Al-Munâfiqûn","At-Taghâbun","At-Talâq","At-Tahrîm","Al-Mulk","Al-Qalam","Al-Hâqqa","Al-Ma‘ârij","Nûh","Al-Jinn","Al-Muzzammil","Al-Muddaththir","Al-Qiyâma","Al-Insân","Al-Mursalât","An-Naba’","An-Nâzi‘ât","‘Abasa","At-Takwîr","Al-Infitâr","Al-Mutaffifîn","Al-Inshiqâq","Al-Burûj","At-Târiq","Al-A‘lâ","Al-Ghâshiya","Al-Fajr","Al-Balad","Ash-Shams","Al-Layl","Ad-Duhâ","Ash-Sharh","At-Tîn","Al-‘Alaq","Al-Qadr","Al-Bayyina","Az-Zalzala","Al-‘Âdiyât","Al-Qâri‘a","At-Takâthur","Al-‘Asr","Al-Humaza","Al-Fîl","Quraysh","Al-Mâ‘ûn","Al-Kawthar","Al-Kâfirûn","An-Nasr","Al-Masad","Al-Ikhlâs","Al-Falaq","An-Nâs"];
-var IV=[1,3,7,15,30,60],K={},NT=[],cur=null,rv=true,md="s",sd="",SN={},lw={},adding=false,delAsk=false,db=null,usr=null,ed=false,meId=null,pr={},st="Connexion…",ready=false;
+var IV=[1,3,7,15,30,60],K={},NT=[],cur=null,rv=true,md="s",sd="",SN={},lw={},ls="",adding=false,delAsk=false,db=null,usr=null,ed=false,meId=null,pr={},st="Connexion…",ready=false;
 function f(t){return t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0")}
 function td(){return f(new Date())}
 function dd(d,n){var t=new Date(d+"T00:00:00");t.setDate(t.getDate()+n);return f(t)}
@@ -69,6 +69,10 @@ function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp
 function ids(){return Object.keys(K).sort(function(a,b){return (K[a].o||0)-(K[b].o||0)})}
 function dat(k){return md==="s"?k.d:(k.q=k.q||{})}
 function lab(n){return md==="s"?N[n-1]:"Hizb "+Math.ceil(n/4)+" · quart "+((n-1)%4+1)}
+function revForm(D){
+  var o="",T=md==="s"?114:240;
+  for(var n=1;n<=T;n++){if(D[n]&&D[n].s===2)o+='<option value="'+n+'">'+(md==="s"?n+". ":"")+lab(n)+'</option>'}
+  return '<div class="nf" style="margin-top:12px"><select id="rv" aria-label="Élément révisé"><option value="">'+(o?"Choisir ce qui a été révisé":"Aucun élément mémorisé pour l’instant")+'</option>'+o+'</select><input id="rt" maxlength="200" placeholder="Écrire une note (facultatif)" aria-label="Note de révision"><button class="ok" data-a="rvadd">Enregistrer</button></div>'}
 function sh(d){return d.slice(8)+"/"+d.slice(5,7)}
 function chart(D){
   var ds=[],m=0,u=md==="s"?"sourates":"quarts",h='<div class="card"><h2>Progression dans le temps</h2>';
@@ -102,11 +106,11 @@ function hist(k){
 function nextDue(e){return dd(e.l,IV[Math.min(e.r,IV.length-1)])}
 function local(){try{var x=JSON.parse(localStorage.getItem("suivi-coran"));return x&&x.kids&&x.kids.length?x.kids:null}catch(e){return null}}
 function who(id){return id||"Parent"}
-function put(){try{localStorage.setItem("suivi-coran-v2",JSON.stringify({K:K,NT:NT,cur:cur}))}catch(e){st="Enregistrement impossible : "+e.message}}
+function put(){try{var j=JSON.stringify({K:K,NT:NT,cur:cur});localStorage.setItem("suivi-coran-v2",j);if(localStorage.getItem("suivi-coran-v2")!==j)throw new Error("écriture non conservée");var t=new Date();ls="✓ Enregistré à "+String(t.getHours()).padStart(2,"0")+":"+String(t.getMinutes()).padStart(2,"0")+".";if(/impossible/.test(st))st=""}catch(e){st="Enregistrement impossible : "+e.message+". Ce navigateur ne conserve pas les données (navigation privée ?). Utilise « Exporter » pour sauvegarder."}}
 function render(){try{draw()}catch(e){document.getElementById("app").innerHTML='<div class="card"><p class="empty">Erreur d’affichage : '+esc(e.message)+'</p></div>'}}
 function draw(){
   var A=document.getElementById("app"),keep={};
-  ["nm","nt","nn","na"].forEach(function(i){var e=document.getElementById(i);if(e)keep[i]=e.value});
+  ["nm","nt","nn","na","rv","rt"].forEach(function(i){var e=document.getElementById(i);if(e)keep[i]=e.value});
   var fo=document.activeElement&&document.activeElement.id;
     var h=st?'<p class="empty">'+esc(st)+'</p>':'',I=ids();
   h+='<div class="tabs">';
@@ -126,7 +130,7 @@ function draw(){
     h+=chart(D)+'<div class="card"><h2>À réviser aujourd’hui</h2>';
     if(!due.length)h+='<p class="empty">Aucune révision prévue. Les sourates mémorisées reviennent à J+1, J+3, J+7, J+15 puis J+30.</p>';
     due.forEach(function(n){h+='<div class="due"><div>'+(md==="s"?n+'. ':'')+lab(n)+'<br><small>Révision n°'+(D[n].r+1)+'</small></div>'+(ed?'<button class="ok" data-a="rev" data-n="'+n+'">Révisée</button>':'')+'</div>'});
-    h+='</div>'+hist(k)+'<div class="card"><div class="head"><h2>'+(md==="s"?'Les 114 sourates':'Les 240 quarts')+'</h2>'+(md==="s"?'<button data-a="ord">'+(rv?'Ordre : 114 → 1':'Ordre : 1 → 114')+'</button>':'')+'</div>';
+    h+=revForm(D)+'</div>'+hist(k)+'<div class="card"><div class="head"><h2>'+(md==="s"?'Les 114 sourates':'Les 240 quarts')+'</h2>'+(md==="s"?'<button data-a="ord">'+(rv?'Ordre : 114 → 1':'Ordre : 1 → 114')+'</button>':'')+'</div>';
     h+=(ed?'<label class="dl">Date de la séance <input type="date" id="dt" value="'+sd+'" aria-label="Date de la séance"></label>':'')+'<p class="leg"><span><b></b>À apprendre</span><span><b class="a"></b>En cours</span><span><b class="b"></b>Mémorisée</span></p>';
     if(md==="s"){h+='<div class="grid">';for(var i=0;i<114;i++){var q=rv?114-i:i+1,s=(D[q]||{}).s||0;h+='<button class="s s'+s+'"'+(ed?'':' disabled')+' data-a="cyc" data-n="'+q+'" aria-label="'+N[q-1]+' : '+['à apprendre','en cours','mémorisée'][s]+'"><i>'+q+'</i><span>'+N[q-1]+'</span></button>'}h+='</div>'}else{for(var jz=1;jz<=30;jz++){h+='<h3>Juz '+jz+'</h3><div class="grid g8">';for(var qq=jz*8-7;qq<=jz*8;qq++){var s2=(D[qq]||{}).s||0;h+='<button class="s s'+s2+'"'+(ed?'':' disabled')+' data-a="cyc" data-n="'+qq+'" aria-label="'+lab(qq)+' : '+['à apprendre','en cours','mémorisée'][s2]+'"><i>Hizb '+Math.ceil(qq/4)+'</i><span>Quart '+((qq-1)%4+1)+'</span></button>'}h+='</div>'}}
     h+='</div><div class="card"><h2>Commentaires</h2><div class="nf"><input id="na" maxlength="20" placeholder="Votre nom (Maman, Prof…)" aria-label="Votre nom"><input id="nt" maxlength="300" placeholder="Un encouragement, une remarque…" aria-label="Commentaire"><select id="nn" aria-label="Sourate concernée"><option value="">Général</option>';
@@ -138,6 +142,7 @@ function draw(){
     h+='</div>';
     if(ed)h+='<button class="link" data-a="del">'+(delAsk?'Confirmer la suppression de '+esc(k.name)+' ?':'Supprimer cet enfant')+'</button>';
   }
+  h+='<p class="empty" style="margin-top:12px">'+(ls?ls+' ':'')+'Les données sont liées à cet appareil, à ce navigateur et à l’adresse '+esc(location.host||'de ce fichier')+'.</p>';
   h+='<div class="row" style="margin-top:14px"><button data-a="exp">Exporter les données</button><button data-a="imp2">Importer</button><input type="file" id="imf" accept="application/json" hidden></div>';
   A.innerHTML=h;
   for(var key in keep){var el=document.getElementById(key);if(el)el.value=keep[key]}
@@ -157,6 +162,10 @@ document.addEventListener("click",function(ev){try{
   else if(a==="del"&&ed&&k){if(!delAsk)delAsk=true;else{var x=cur;delete K[x];cur=ids()[0]||null;delAsk=false}}
   else if(a==="imp"&&ed){var L=local(),first=null;L.forEach(function(o,i){var id2="k"+Date.now()+i;K[id2]={name:o.name,d:o.d||{},o:Date.now()+i};if(!first)first=id2;put(id2)});cur=first}
   else if(a==="note"&&cur){var t=document.getElementById("nt").value.trim();if(!t)return;var sn=document.getElementById("nn").value;document.getElementById("nt").value="";NT.unshift({id:"n"+Date.now(),kid:cur,n:sn?+sn:0,text:t,by:document.getElementById("na").value.trim()||"Parent",t:Date.now()})}
+  else if(a==="rvadd"&&k){var rn=+document.getElementById("rv").value,rt=document.getElementById("rt").value.trim();if(!rn&&!rt)return;
+    if(rn){var e2=dat(k)[rn];e2.r=(e2.r||0)+1;e2.l=sd}
+    if(rt){var na=document.getElementById("na"),tt=sd&&sd!==td()?new Date(sd+"T12:00:00").getTime():Date.now();NT.unshift({id:"n"+Date.now(),kid:cur,n:md==="s"?rn:0,text:rt,by:(na&&na.value.trim())||"Parent",t:tt})}
+    document.getElementById("rt").value=""}
   else if(a==="dn"){NT=NT.filter(function(x){return x.id!==b.dataset.id})}
   else if(a==="exp"){var u=URL.createObjectURL(new Blob([JSON.stringify({K:K,NT:NT})],{type:"application/json"})),l=document.createElement("a");l.href=u;l.download="suivi-coran-"+td()+".json";l.click();setTimeout(function(){URL.revokeObjectURL(u)},1000);return}
   else if(a==="imp2"){document.getElementById("imf").click();return}
@@ -172,5 +181,6 @@ document.addEventListener("change",function(e){
   if(e.target.id==="imf"&&e.target.files[0]){var r=new FileReader();r.onload=function(){try{var o=JSON.parse(r.result);Object.assign(K,o.K||{});var have={};NT.forEach(function(x){have[x.id]=1});(o.NT||[]).forEach(function(x){if(!have[x.id])NT.push(x)});NT.sort(function(a,b){return b.t-a.t});if(!K[cur])cur=ids()[0]||null;st="";put()}catch(err){st="Fichier invalide : "+err.message}render()};r.readAsText(e.target.files[0])}
 });
 try{var sv=JSON.parse(localStorage.getItem("suivi-coran-v2"));if(sv){K=sv.K||{};NT=sv.NT||[];cur=sv.cur}}catch(e){}
-ed=true;ready=true;st="";if(!K[cur])cur=ids()[0]||null;render();
+ed=true;ready=true;st="";try{localStorage.setItem("t0","1");localStorage.removeItem("t0")}catch(e){st="Ce navigateur bloque l’enregistrement (navigation privée ?). Utilise « Exporter » pour sauvegarder."}try{navigator.storage.persist()}catch(e){}
+if(!K[cur])cur=ids()[0]||null;render();
 </script></body></html>
