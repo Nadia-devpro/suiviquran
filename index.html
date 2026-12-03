@@ -1,5 +1,3 @@
-
-
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -62,13 +60,15 @@ h3{font:600 14px system-ui,sans-serif;color:var(--mu);margin:14px 0 6px}
 <div id="app"></div>
 </main>
 <script>
+/* === SYNCHRONISATION EN LIGNE (Firebase) : remplace les deux valeurs ci-dessous === */
+var FB={apiKey:"COLLE_TA_CLE_API",projectId:"COLLE_TON_ID_DE_PROJET"};
 var N=["Al-Fâtiha","Al-Baqara","Âl ʿImrân","An-Nisâ’","Al-Mâ’ida","Al-An‘âm","Al-A‘râf","Al-Anfâl","At-Tawba","Yûnus","Hûd","Yûsuf","Ar-Ra‘d","Ibrâhîm","Al-Hijr","An-Nahl","Al-Isrâ’","Al-Kahf","Maryam","Tâ-Hâ","Al-Anbiyâ’","Al-Hajj","Al-Mu’minûn","An-Nûr","Al-Furqân","Ash-Shu‘arâ’","An-Naml","Al-Qasas","Al-‘Ankabût","Ar-Rûm","Luqmân","As-Sajda","Al-Ahzâb","Saba’","Fâtir","Yâ-Sîn","As-Sâffât","Sâd","Az-Zumar","Ghâfir","Fussilat","Ash-Shûrâ","Az-Zukhruf","Ad-Dukhân","Al-Jâthiya","Al-Ahqâf","Muhammad","Al-Fath","Al-Hujurât","Qâf","Adh-Dhâriyât","At-Tûr","An-Najm","Al-Qamar","Ar-Rahmân","Al-Wâqi‘a","Al-Hadîd","Al-Mujâdila","Al-Hashr","Al-Mumtahana","As-Saff","Al-Jumu‘a","Al-Munâfiqûn","At-Taghâbun","At-Talâq","At-Tahrîm","Al-Mulk","Al-Qalam","Al-Hâqqa","Al-Ma‘ârij","Nûh","Al-Jinn","Al-Muzzammil","Al-Muddaththir","Al-Qiyâma","Al-Insân","Al-Mursalât","An-Naba’","An-Nâzi‘ât","‘Abasa","At-Takwîr","Al-Infitâr","Al-Mutaffifîn","Al-Inshiqâq","Al-Burûj","At-Târiq","Al-A‘lâ","Al-Ghâshiya","Al-Fajr","Al-Balad","Ash-Shams","Al-Layl","Ad-Duhâ","Ash-Sharh","At-Tîn","Al-‘Alaq","Al-Qadr","Al-Bayyina","Az-Zalzala","Al-‘Âdiyât","Al-Qâri‘a","At-Takâthur","Al-‘Asr","Al-Humaza","Al-Fîl","Quraysh","Al-Mâ‘ûn","Al-Kawthar","Al-Kâfirûn","An-Nasr","Al-Masad","Al-Ikhlâs","Al-Falaq","An-Nâs"];
-var IV=[1,3,7,15,30,60],K={},NT=[],cur=null,rv=true,md="s",sd="",SN={},lw={},ls="",adding=false,delAsk=false,db=null,usr=null,ed=false,meId=null,pr={},st="Connexion…",ready=false;
+var IV=[1,3,7,15,30,60],K={},NT=[],cur=null,rv=true,md="s",sd="",SN={},lw={},ls="",dirty=false,code="",syncT=null,sy="",adding=false,delAsk=false,db=null,usr=null,ed=false,meId=null,pr={},st="Connexion…",ready=false;
 function f(t){return t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0")}
 function td(){return f(new Date())}
 function dd(d,n){var t=new Date(d+"T00:00:00");t.setDate(t.getDate()+n);return f(t)}
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
-function ids(){return Object.keys(K).sort(function(a,b){return (K[a].o||0)-(K[b].o||0)})}
+function ids(){return Object.keys(K).filter(function(i){return !K[i].x}).sort(function(a,b){return (K[a].o||0)-(K[b].o||0)})}
 function dat(k){return md==="s"?k.d:(k.q=k.q||{})}
 function lab(n){return md==="s"?N[n-1]:"Hizb "+Math.ceil(n/4)+" · quart "+((n-1)%4+1)}
 function revForm(D){
@@ -99,7 +99,7 @@ function hist(k){
   [k.d||{},k.q||{}].forEach(function(o,ix){for(var n in o){var e=o[n],nm=ix?"Hizb "+Math.ceil(n/4)+" · quart "+((n-1)%4+1):N[n-1],g=ix?"":"e";
     if(e.s===2){var dt=e.t||(e.r?"":e.l);if(dt)ev.push([dt,nm+" mémorisé"+g]);if(e.r>0&&e.l)ev.push([e.l,nm+" révisé"+g+" ("+e.r+"×)"])}
     else if(e.s===1&&e.t)ev.push([e.t,nm+" en cours"])}});
-  NT.forEach(function(x){if(x.kid===cur)ev.push([f(new Date(x.t)),x.text,who(x.by)+(x.n?" · "+N[x.n-1]:""),x.t])});
+  NT.forEach(function(x){if(x.kid===cur&&!x.x)ev.push([f(new Date(x.t)),x.text,who(x.by)+(x.n?" · "+N[x.n-1]:""),x.t])});
   if(!ev.length)return h+'<p class="empty">Les dates et les commentaires apparaissent ici au fil des séances.</p></div>';
   ev.sort(function(a,b){return a[0]<b[0]?1:a[0]>b[0]?-1:(b[3]||0)-(a[3]||0)});
   var last="";ev.slice(0,150).forEach(function(x){if(x[0]!==last){last=x[0];h+='<div class="note"><small>'+new Date(x[0]+"T00:00:00").toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"})+'</small></div>'}
@@ -108,13 +108,41 @@ function hist(k){
 function nextDue(e){return dd(e.l,IV[Math.min(e.r,IV.length-1)])}
 function local(){try{var x=JSON.parse(localStorage.getItem("suivi-coran"));return x&&x.kids&&x.kids.length?x.kids:null}catch(e){return null}}
 function who(id){return id||"Parent"}
-function put(){try{var j=JSON.stringify({K:K,NT:NT,cur:cur});localStorage.setItem("suivi-coran-v2",j);if(localStorage.getItem("suivi-coran-v2")!==j)throw new Error("écriture non conservée");var t=new Date();ls="✓ Enregistré à "+String(t.getHours()).padStart(2,"0")+":"+String(t.getMinutes()).padStart(2,"0")+".";if(/impossible/.test(st))st=""}catch(e){st="Enregistrement impossible : "+e.message+". Ce navigateur ne conserve pas les données (navigation privée ?). Utilise « Exporter » pour sauvegarder."}}
+function saveLocal(){try{var j=JSON.stringify({K:K,NT:NT,cur:cur});localStorage.setItem("suivi-coran-v2",j);if(localStorage.getItem("suivi-coran-v2")!==j)throw new Error("écriture non conservée");var t=new Date();ls="✓ Enregistré à "+String(t.getHours()).padStart(2,"0")+":"+String(t.getMinutes()).padStart(2,"0")+".";if(/impossible/.test(st))st=""}catch(e){st="Enregistrement impossible : "+e.message+". Ce navigateur ne conserve pas les données (navigation privée ?). Utilise « Exporter » pour sauvegarder."}}
+function put(t,ns){if(t&&K[t])K[t].u=Date.now();saveLocal();if(ns)return;dirty=true;clearTimeout(syncT);syncT=setTimeout(sync,800)}
+function hm(){var t=new Date();return String(t.getHours()).padStart(2,"0")+":"+String(t.getMinutes()).padStart(2,"0")}
+function cfgOk(){return FB.apiKey&&FB.projectId&&FB.apiKey.indexOf("COLLE")<0&&FB.projectId.indexOf("COLLE")<0}
+function furl(){return "https://firestore.googleapis.com/v1/projects/"+FB.projectId+"/databases/(default)/documents/suivi/"+encodeURIComponent(code)+"?key="+encodeURIComponent(FB.apiKey)}
+function merge(R){
+  var ch=false,have={};
+  for(var id in (R.K||{})){var r=R.K[id],l=K[id];if(!l||(r.u||0)>(l.u||0)){K[id]=r;ch=true}}
+  NT.forEach(function(x){have[x.id]=x});
+  (R.NT||[]).forEach(function(x){var l=have[x.id];if(!l){NT.push(x);have[x.id]=x;ch=true}else if(x.x&&!l.x){l.x=1;ch=true}});
+  NT.sort(function(a,b){return b.t-a.t});
+  return ch}
+async function sync(){
+  if(!cfgOk()||!code)return;
+  try{
+    var r=await fetch(furl()),R=null,pushed=false;
+    if(r.status!==404){if(!r.ok)throw new Error("HTTP "+r.status);var d=await r.json();R=JSON.parse(d.fields.data.stringValue)}
+    var ch=R?merge(R):false;
+    if(dirty||(!R&&ids().length)){
+      var w=await fetch(furl()+"&updateMask.fieldPaths=data",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({fields:{data:{stringValue:JSON.stringify({K:K,NT:NT})}}})});
+      if(!w.ok)throw new Error("HTTP "+w.status);dirty=false;pushed=true}
+    sy="☁ Synchronisé à "+hm()+".";if(/Synchronisation impossible/.test(st))st="";
+    if(ch){if(!K[cur])cur=ids()[0]||null;saveLocal()}
+    var el=document.getElementById("sy");
+    if(el&&!ch&&!pushed&&!st)el.textContent=sy;else render()
+  }catch(e){sy="";st="Synchronisation impossible ("+e.message+"). Les données restent enregistrées sur cet appareil.";render()}
+}
 function render(){try{draw()}catch(e){document.getElementById("app").innerHTML='<div class="card"><p class="empty">Erreur d’affichage : '+esc(e.message)+'</p></div>'}}
 function draw(){
   var A=document.getElementById("app"),keep={};
-  ["nm","nt","nn","na","rv","rt"].forEach(function(i){var e=document.getElementById(i);if(e)keep[i]=e.value});
+  ["nm","nt","nn","na","rv","rt","cd","fk","fp"].forEach(function(i){var e=document.getElementById(i);if(e)keep[i]=e.value});
   var fo=document.activeElement&&document.activeElement.id;
     var h=st?'<p class="empty">'+esc(st)+'</p>':'',I=ids();
+  if(!cfgOk())h+='<div class="card"><h2>Synchronisation en ligne</h2><p class="empty">Colle ici les deux valeurs de ton projet Firebase pour retrouver le suivi sur tous tes appareils. Sans cela, les données restent sur cet appareil.</p><div class="nf" style="margin-top:10px"><input id="fk" placeholder="Clé apiKey (commence par AIza)" aria-label="Clé apiKey"><input id="fp" value="suivi-quran" placeholder="ID du projet" aria-label="ID du projet"><button class="ok" data-a="cfg">Enregistrer</button></div></div>';
+  if(cfgOk()&&!code)h+='<div class="card"><h2>Code famille</h2><p class="empty">Choisis un code secret d’au moins 6 caractères. Toute personne qui le connaît voit et modifie ce suivi : donne-le seulement à la famille et au professeur, et utilise le même code sur chaque appareil.</p><div class="nf" style="margin-top:10px"><input id="cd" maxlength="40" placeholder="ex. famille-7k2p" aria-label="Code famille"><button class="ok" data-a="code">Activer</button></div></div>';
   h+='<div class="tabs">';
   I.forEach(function(id){h+='<button class="tab'+(id===cur?' on':'')+'" data-a="kid" data-id="'+id+'">'+esc(K[id].name)+'</button>'});
   if(ed)h+='<button data-a="new">+ Ajouter un enfant</button>';
@@ -138,13 +166,13 @@ function draw(){
     h+='</div><div class="card"><h2>Commentaires</h2><div class="nf"><input id="na" maxlength="20" placeholder="Votre nom (Maman, Prof…)" aria-label="Votre nom"><input id="nt" maxlength="300" placeholder="Un encouragement, une remarque…" aria-label="Commentaire"><select id="nn" aria-label="Sourate concernée"><option value="">Général</option>';
     for(var j=1;j<=114;j++)h+='<option value="'+j+'">'+j+'. '+N[j-1]+'</option>';
     h+='</select><button class="ok" data-a="note">Envoyer</button></div>';
-    var mine=NT.filter(function(x){return x.kid===cur});
+    var mine=NT.filter(function(x){return x.kid===cur&&!x.x});
     if(!mine.length)h+='<p class="empty">Pas encore de commentaire.</p>';
     mine.forEach(function(x){h+='<div class="note"><small>'+esc(who(x.by))+' · '+new Date(x.t).toLocaleDateString("fr-FR")+(x.n?' · '+esc(N[x.n-1]):'')+'</small><p>'+esc(x.text)+'</p>'+((ed||x.by===meId)?'<button class="link" data-a="dn" data-id="'+x.id+'">Supprimer</button>':'')+'</div>'});
     h+='</div>';
     if(ed)h+='<button class="link" data-a="del">'+(delAsk?'Confirmer la suppression de '+esc(k.name)+' ?':'Supprimer cet enfant')+'</button>';
   }
-  h+='<p class="empty" style="margin-top:12px">'+(ls?ls+' ':'')+'Les données sont liées à cet appareil, à ce navigateur et à l’adresse '+esc(location.host||'de ce fichier')+'.</p>';
+  h+='<p class="empty" style="margin-top:12px">'+(ls?ls+' ':'')+'<span id="sy">'+esc(sy)+'</span> '+(!cfgOk()?'Synchronisation en ligne non configurée. ':code?'Code famille : <b>'+esc(code)+'</b> <button class="link" data-a="nocode">changer</button>. ':'')+'Les données sont liées à cet appareil, à ce navigateur et à l’adresse '+esc(location.host||'de ce fichier')+'.</p>';
   h+='<div class="row" style="margin-top:14px"><button data-a="exp">Exporter les données</button><button data-a="imp2">Importer</button><input type="file" id="imf" accept="application/json" hidden></div>';
   A.innerHTML=h;
   for(var key in keep){var el=document.getElementById(key);if(el)el.value=keep[key]}
@@ -161,17 +189,20 @@ document.addEventListener("click",function(ev){try{
   else if(a==="md"){md=b.dataset.m}
   else if(a==="cyc"&&ed&&k){var d=dat(k)[n]||{s:0},s=(d.s+1)%3;dat(k)[n]=s===2?{s:2,r:0,l:sd,t:sd}:s===1?{s:1,t:sd}:{s:0};put(cur)}
   else if(a==="rev"&&ed&&k){dat(k)[n].r++;dat(k)[n].l=sd;put(cur)}
-  else if(a==="del"&&ed&&k){if(!delAsk)delAsk=true;else{var x=cur;delete K[x];cur=ids()[0]||null;delAsk=false}}
+  else if(a==="del"&&ed&&k){if(!delAsk)delAsk=true;else{var x=cur;K[x].x=1;K[x].u=Date.now();cur=ids()[0]||null;delAsk=false}}
   else if(a==="imp"&&ed){var L=local(),first=null;L.forEach(function(o,i){var id2="k"+Date.now()+i;K[id2]={name:o.name,d:o.d||{},o:Date.now()+i};if(!first)first=id2;put(id2)});cur=first}
   else if(a==="note"&&cur){var t=document.getElementById("nt").value.trim();if(!t)return;var sn=document.getElementById("nn").value;document.getElementById("nt").value="";NT.unshift({id:"n"+Date.now(),kid:cur,n:sn?+sn:0,text:t,by:document.getElementById("na").value.trim()||"Parent",t:Date.now()})}
   else if(a==="rvadd"&&k){var rn=+document.getElementById("rv").value,rt=document.getElementById("rt").value.trim();if(!rn&&!rt)return;
     if(rn){var e2=dat(k)[rn];e2.r=(e2.r||0)+1;e2.l=sd}
     if(rt){var na=document.getElementById("na"),tt=sd&&sd!==td()?new Date(sd+"T12:00:00").getTime():Date.now();NT.unshift({id:"n"+Date.now(),kid:cur,n:md==="s"?rn:0,text:rt,by:(na&&na.value.trim())||"Parent",t:tt})}
     document.getElementById("rt").value=""}
-  else if(a==="dn"){NT=NT.filter(function(x){return x.id!==b.dataset.id})}
+  else if(a==="cfg"){var fk=document.getElementById("fk").value.trim(),fp=document.getElementById("fp").value.trim();if(fk.length<20||!/^[A-Za-z0-9_-]+$/.test(fk)||!fp){st="Clé ou ID invalide : recopie la clé apiKey (elle commence par AIza) et l’ID du projet.";render();return}st="";FB={apiKey:fk,projectId:fp};try{localStorage.setItem("suivi-coran-fb",JSON.stringify(FB))}catch(e){}render();return}
+  else if(a==="code"){var cv=document.getElementById("cd").value.trim().toLowerCase().replace(/[^a-z0-9_-]/g,"-");if(cv.length<6){st="Le code doit contenir au moins 6 caractères.";render();return}st="";code=cv;try{localStorage.setItem("suivi-coran-code",cv)}catch(e){}dirty=true;render();sync();return}
+  else if(a==="nocode"){code="";sy="";try{localStorage.removeItem("suivi-coran-code")}catch(e){}render();return}
+  else if(a==="dn"){NT.forEach(function(x){if(x.id===b.dataset.id)x.x=1})}
   else if(a==="exp"){var u=URL.createObjectURL(new Blob([JSON.stringify({K:K,NT:NT})],{type:"application/json"})),l=document.createElement("a");l.href=u;l.download="suivi-coran-"+td()+".json";l.click();setTimeout(function(){URL.revokeObjectURL(u)},1000);return}
   else if(a==="imp2"){document.getElementById("imf").click();return}
-  put();
+  put(["add","cyc","rev","rvadd"].indexOf(a)>=0?cur:null,["add","cyc","rev","rvadd","note","dn","del","imp"].indexOf(a)<0);
   render();
 }catch(e){st="Erreur : "+e.message;render()}});
 function showErr(m){var A=document.getElementById("app"),p=document.createElement("p");p.className="empty";p.textContent="Erreur : "+m;A.insertBefore(p,A.firstChild)}
@@ -180,9 +211,13 @@ window.addEventListener("unhandledrejection",function(e){showErr(e.reason&&e.rea
 sd=td();
 document.addEventListener("change",function(e){
   if(e.target.id==="dt")sd=e.target.value||td();
-  if(e.target.id==="imf"&&e.target.files[0]){var r=new FileReader();r.onload=function(){try{var o=JSON.parse(r.result);Object.assign(K,o.K||{});var have={};NT.forEach(function(x){have[x.id]=1});(o.NT||[]).forEach(function(x){if(!have[x.id])NT.push(x)});NT.sort(function(a,b){return b.t-a.t});if(!K[cur])cur=ids()[0]||null;st="";put()}catch(err){st="Fichier invalide : "+err.message}render()};r.readAsText(e.target.files[0])}
+  if(e.target.id==="imf"&&e.target.files[0]){var r=new FileReader();r.onload=function(){try{var o=JSON.parse(r.result);merge(o);if(!K[cur])cur=ids()[0]||null;st="";put()}catch(err){st="Fichier invalide : "+err.message}render()};r.readAsText(e.target.files[0])}
 });
 try{var sv=JSON.parse(localStorage.getItem("suivi-coran-v2"));if(sv){K=sv.K||{};NT=sv.NT||[];cur=sv.cur}}catch(e){}
-ed=true;ready=true;st="";try{localStorage.setItem("t0","1");localStorage.removeItem("t0")}catch(e){st="Ce navigateur bloque l’enregistrement (navigation privée ?). Utilise « Exporter » pour sauvegarder."}try{navigator.storage.persist()}catch(e){}
+ed=true;ready=true;st="";try{code=localStorage.getItem("suivi-coran-code")||"";var fc=JSON.parse(localStorage.getItem("suivi-coran-fb"));if(!cfgOk()&&fc&&fc.apiKey&&fc.projectId)FB=fc}catch(e){}
+try{localStorage.setItem("t0","1");localStorage.removeItem("t0")}catch(e){st="Ce navigateur bloque l’enregistrement (navigation privée ?). Utilise « Exporter » pour sauvegarder."}try{navigator.storage.persist()}catch(e){}
 if(!K[cur])cur=ids()[0]||null;render();
+if(cfgOk()&&code){dirty=ids().length>0;sync()}
+setInterval(sync,20000);
+document.addEventListener("visibilitychange",function(){if(!document.hidden)sync()});
 </script></body></html>
